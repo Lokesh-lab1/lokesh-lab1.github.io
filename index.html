@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lokesh S — SQL &amp; Data Engineering</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f6ef;color:#122e29;font:17px/1.55 system-ui;margin:auto;width:min(1110px,90%)}nav,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}nav,footer{padding:24px 0}nav{border-bottom:1px solid #bbcbc4}a{color:inherit;text-underline-offset:5px;font-weight:600}nav b{letter-spacing:-1px;font-size:22px}nav b:before{content:'◩';color:#097660;margin-right:9px}header{padding:70px 0 56px}h1,h2,h3{line-height:1.06;letter-spacing:-.05em;margin:16px 0}h1{font-size:clamp(44px,6.5vw,86px)}h2{font-size:clamp(30px,4vw,52px)}h3{font-size:30px}p{max-width:620px}small,label{font: bold 13px monospace;letter-spacing:.09em;text-transform:uppercase}em{font-style:normal;color:#097660}article,section{border-radius:20px;padding:clamp(23px,4vw,48px)}article{background:#103b35;color:white;display:grid;grid-template-columns:1fr 1fr;gap:6%}article p{color:#d7e5dd}article small,article a{color:#bbf89d}aside{background:#fffef6;border-radius:14px;color:#14362e;padding:26px;align-self:center}input{width:100%;accent-color:#08715f;margin:20px 0}strong{font-size:24px}i{height:14px;display:block;border-radius:3px;margin:8px 0 17px;background:#e78c56}#correct{background:#228372}main{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:22px 0}section{background:#e1ece5}section+section{background:#e9e6dc}footer{border-top:1px solid #bbcbc4;font-size:15px}.cta{background:#143b33;color:white;padding:12px 20px;border-radius:30px;text-decoration:none;display:inline-block}a:hover{text-decoration:underline}output{font-weight:bold}@media(max-width:760px){article,main{grid-template-columns:1fr;gap:20px}header{padding:36px 0}nav{font-size:14px}aside{padding:16px}.row{gap:6px}}
+</style></head>
+<body><nav><b>DataWithLoki</b><a href="https://github.com/lokesh-lab1">GitHub ↗</a></nav>
+<header><small>Lokesh S / Data engineer</small><h1>SQL you can check.<br><em>Reports you can trust.</em></h1>
+<p>I help teams find duplicate rows, explain incorrect totals and improve slow queries in MySQL, SQL Server and Snowflake.</p>
+<a class="cta" href="https://www.fiverr.com/s/Ned31aG">Discuss a query on Fiverr ↗</a></header>
+<article><div><small>01 / Interactive SQL case study</small><h2>Where did the extra $105 come from?</h2>
+<p>Two $60 payments and two refunds totaling $15 became four rows after a join. A second order added $30. The report counted the first order twice.</p>
+<p>Change the number of equal payments while keeping the two refunds. Aggregating each ledger by order before joining gives the correct total every time.</p>
+<a href="https://github.com/lokesh-lab1/revenue-reconciliation">See the fix and 100 checks ↗</a></div>
+<aside><label for="n">Number of $60 payments</label> · <output id="count" for="n">2</output>
+<input type="range" min="1" max="5" value="2" id="n">
+<div aria-live="polite"><div class="row">Original join <strong id="a">$240</strong></div><i id="wrong"></i>
+<div class="row">Correct total <strong id="b">$135</strong></div><i id="correct"></i>
+<b id="diff">$105 overstatement</b></div></aside></article>
+<main><section><small>02 / Query tuning</small><h3>One day in 300,003 sales</h3>
+<p>Changing the date filter alone still left a full scan. A covering index and a bounded range let SQLite find just the rows for one tenant and day.</p><a href="https://github.com/lokesh-lab1/sql-plan-lab">Compare four query plans ↗</a></section>
+<section><small>03 / Snowflake CDC</small><h3>Keeping cancelled orders out</h3>
+<p>A late update can revive a deleted order. A versioned deletion marker keeps the active total at $15 in the local simulation. Includes a Snowflake worksheet for warehouse testing.</p><a href="https://github.com/lokesh-lab1/snowflake-order-cdc">Explore the pipeline ↗</a></section></main>
+<footer>Lokesh S · All examples use synthetic data.<a href="https://www.fiverr.com/s/Ned31aG">SQL services ↗</a></footer>
+<script>
+const el=id=>document.getElementById(id);
+function update(){
+  const n=Number(el('n').value), raw=120*n-15*n+30, net=60*n-15+30;
+  el('count').textContent=n;
+  el('a').textContent='$'+raw;
+  el('b').textContent='$'+net;
+  el('wrong').style.width=raw/555*100+'%';
+  el('correct').style.width=net/555*100+'%';
+  el('diff').textContent='$'+(raw-net)+' overstatement';
+}
+el('n').oninput=update;
+update();
+</script></body></html>
